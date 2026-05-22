@@ -419,3 +419,101 @@ html, body, #root {
     overflow: auto;
   }
 }
+
+.secondary-nav-btn {
+  background: #323539;
+  color: white;
+  border: none;
+  padding: 11px 18px;
+  border-radius: 8px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.auth-switch {
+  margin-top: 18px;
+}
+
+.auth-switch button {
+  background: transparent;
+  color: #ff6600;
+  border: none;
+  cursor: pointer;
+  font-weight: 700;
+  padding: 0;
+  font-family: inherit;
+}
+
+.contact-card textarea {
+  background: #111216;
+  border: 1px solid #333;
+  color: white;
+  padding: 14px 16px;
+  border-radius: 10px;
+  outline: none;
+  font-family: inherit;
+  min-height: 130px;
+  resize: vertical;
+}
+
+.account-section {
+  max-width: 950px;
+  width: 100%;
+}
+
+.account-card {
+  background: #181a20;
+  border: 1px solid #2a2d35;
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 18px;
+}
+
+.account-card h3 {
+  margin-top: 0;
+  color: #ff6600;
+}
+
+.history-row {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1.3fr auto;
+  gap: 14px;
+  align-items: center;
+  padding: 14px 0;
+  border-bottom: 1px solid #2a2d35;
+}
+
+.history-row:last-child {
+  border-bottom: none;
+}
+
+.history-row span {
+  color: #ddd;
+}
+
+.history-row strong {
+  color: #7dff9b;
+}
+
+.muted {
+  color: #aaa;
+}
+
+.comments-section {
+  background: rgba(24, 26, 32, 0.9);
+  border: 1px solid #2a2d35;
+  border-radius: 14px;
+  padding: 18px;
+  margin-bottom: 24px;
+}
+
+.comments-section h3 {
+  margin-top: 0;
+  color: #ff6600;
+}
+
+.comments-section p {
+  color: #ddd;
+  margin: 8px 0;
+}

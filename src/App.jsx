@@ -11,19 +11,57 @@ function App() {
   const [currentPage, setCurrentPage] = useState("movies");
   const [user, setUser] = useState(null);
   const [loginForm, setLoginForm] = useState({ email: "", password: "" });
+  const [registerForm, setRegisterForm] = useState({ name: "", email: "", password: "", confirmPassword: "" });
+  const [contactForm, setContactForm] = useState({ name: "", email: "", message: "" });
+  const [contactSent, setContactSent] = useState(false);
   const [cart, setCart] = useState([]);
   const [checkoutComplete, setCheckoutComplete] = useState(false);
+  const [activeSubscriptions, setActiveSubscriptions] = useState([]);
+  const [oldSubscriptions, setOldSubscriptions] = useState([
+    { id: 101, name: "Weekly", price: 2.99, period: "week", quality: "HD", devices: "1 device", started: "2026-01-10", ended: "2026-01-17", status: "Expired" },
+    { id: 102, name: "Monthly", price: 9.99, period: "month", quality: "Full HD", devices: "2 devices", started: "2026-02-01", ended: "2026-03-01", status: "Expired" },
+  ]);
+  const [payments, setPayments] = useState([
+    { id: 201, plan: "Weekly", amount: 2.99, date: "2026-01-10", status: "Paid" },
+    { id: 202, plan: "Monthly", amount: 9.99, date: "2026-02-01", status: "Paid" },
+  ]);
 
   const subscriptions = [
-    { id: 1, name: "Basic", price: 5.99, quality: "HD", devices: "1 device" },
-    { id: 2, name: "Standard", price: 9.99, quality: "Full HD", devices: "2 devices" },
-    { id: 3, name: "Premium", price: 14.99, quality: "4K Ultra HD", devices: "4 devices" },
+    { id: 1, name: "One-off", price: 1.99, period: "movie", quality: "HD", devices: "1 device", description: "Pay once and watch one selected movie." },
+    { id: 2, name: "Weekly", price: 2.99, period: "week", quality: "HD", devices: "1 device", description: "Short access for one week." },
+    { id: 3, name: "Monthly", price: 9.99, period: "month", quality: "Full HD", devices: "2 devices", description: "Best choice for regular movie watching." },
+    { id: 4, name: "Quarterly", price: 24.99, period: "quarter", quality: "Full HD", devices: "3 devices", description: "Three months of access with a better price." },
+    { id: 5, name: "Annual", price: 79.99, period: "year", quality: "4K Ultra HD", devices: "4 devices", description: "Full year access with the best value." },
   ];
+
+  const openPage = (page) => {
+    setCurrentPage(page);
+    if (page !== "movies") {
+      setShowDetails(false);
+    }
+  };
 
   const handleLogin = (e) => {
     e.preventDefault();
     setUser({ name: loginForm.email.split("@")[0] || "User", email: loginForm.email });
-    setCurrentPage("movies");
+    openPage("account");
+  };
+
+  const handleRegister = (e) => {
+    e.preventDefault();
+    if (registerForm.password !== registerForm.confirmPassword) {
+      alert("Passwords do not match.");
+      return;
+    }
+    setUser({ name: registerForm.name || registerForm.email.split("@")[0], email: registerForm.email });
+    setRegisterForm({ name: "", email: "", password: "", confirmPassword: "" });
+    openPage("account");
+  };
+
+  const handleContactSubmit = (e) => {
+    e.preventDefault();
+    setContactSent(true);
+    setContactForm({ name: "", email: "", message: "" });
   };
 
   const addToCart = (plan) => {
@@ -31,7 +69,7 @@ function App() {
     if (!cart.find(item => item.id === plan.id)) {
       setCart([...cart, plan]);
     }
-    setCurrentPage("cart");
+    openPage("cart");
   };
 
   const removeFromCart = (id) => {
@@ -41,11 +79,27 @@ function App() {
 
   const handleCheckout = () => {
     if (!user) {
-      alert("Please login first to complete your subscription.");
-      setCurrentPage("login");
+      alert("Please login or create a new account first to complete your subscription.");
+      openPage("login");
       return;
     }
 
+    const today = new Date().toISOString().slice(0, 10);
+    const newSubscriptions = cart.map(item => ({
+      ...item,
+      started: today,
+      status: "Active",
+    }));
+    const newPayments = cart.map(item => ({
+      id: Date.now() + item.id,
+      plan: item.name,
+      amount: item.price,
+      date: today,
+      status: "Paid - Demo",
+    }));
+
+    setActiveSubscriptions([...activeSubscriptions, ...newSubscriptions]);
+    setPayments([...newPayments, ...payments]);
     setCheckoutComplete(true);
     setCart([]);
   };
@@ -73,11 +127,12 @@ function App() {
             <img src={logo} alt="CineLookup" className="logo-img" />
             <nav className="navbar">
               <ul>
-                <li className={activeTab === "Home" && currentPage === "movies" ? "active" : ""} onClick={() => {setActiveTab("Home"); setCurrentPage("movies");}}>Home</li>
-                <li className={activeTab === "Recent" && currentPage === "movies" ? "active" : ""} onClick={() => {setActiveTab("Recent"); setCurrentPage("movies");}}>Recent Movies</li>
-                <li className={activeTab === "Popular" ? "active" : ""} onClick={() => {setActiveTab("Popular"); setCurrentPage("movies");}}>Popular Movies</li>
-                <li className={currentPage === "subscriptions" ? "active" : ""} onClick={() => setCurrentPage("subscriptions")}>Subscriptions</li>
-                <li className={currentPage === "cart" ? "active" : ""} onClick={() => setCurrentPage("cart")}>Cart ({cart.length})</li>
+                <li className={activeTab === "Home" && currentPage === "movies" ? "active" : ""} onClick={() => {setActiveTab("Home"); setCurrentPage("movies"); setShowDetails(true);}}>Home</li>
+                <li className={activeTab === "Recent" && currentPage === "movies" ? "active" : ""} onClick={() => {setActiveTab("Recent"); setCurrentPage("movies"); setShowDetails(true);}}>Recent Movies</li>
+                <li className={activeTab === "Popular" && currentPage === "movies" ? "active" : ""} onClick={() => {setActiveTab("Popular"); setCurrentPage("movies"); setShowDetails(true);}}>Popular Movies</li>
+                <li className={currentPage === "subscriptions" ? "active" : ""} onClick={() => openPage("subscriptions")}>Subscriptions</li>
+                <li className={currentPage === "cart" ? "active" : ""} onClick={() => openPage("cart")}>Cart ({cart.length})</li>
+                <li className={currentPage === "contact" ? "active" : ""} onClick={() => openPage("contact")}>Contact</li>
               </ul>
             </nav>
           </div>
@@ -92,9 +147,12 @@ function App() {
           </div>
           <div className="user-actions">
             {user ? (
-              <span className="user-chip">Hi, {user.name}</span>
+              <button className="user-chip" onClick={() => openPage("account")}>Hi, {user.name}</button>
             ) : (
-              <button className="login-nav-btn" onClick={() => setCurrentPage("login")}>Login</button>
+              <>
+                <button className="login-nav-btn" onClick={() => openPage("login")}>Login</button>
+                <button className="secondary-nav-btn" onClick={() => openPage("register")}>Create Account</button>
+              </>
             )}
           </div>
         </header>
@@ -134,6 +192,36 @@ function App() {
               <input type="password" placeholder="Password" required value={loginForm.password} onChange={(e) => setLoginForm({...loginForm, password: e.target.value})} />
               <button type="submit">Login</button>
             </form>
+            <p className="auth-switch">No account? <button onClick={() => openPage("register")}>Create New Account</button></p>
+          </section>
+        )}
+
+        {currentPage === "register" && (
+          <section className="auth-card">
+            <h2>Create New Account</h2>
+            <p>Register for a demo account and access your personal subscription area.</p>
+            <form onSubmit={handleRegister}>
+              <input type="text" placeholder="Full name" required value={registerForm.name} onChange={(e) => setRegisterForm({...registerForm, name: e.target.value})} />
+              <input type="email" placeholder="Email" required value={registerForm.email} onChange={(e) => setRegisterForm({...registerForm, email: e.target.value})} />
+              <input type="password" placeholder="Password" required value={registerForm.password} onChange={(e) => setRegisterForm({...registerForm, password: e.target.value})} />
+              <input type="password" placeholder="Confirm password" required value={registerForm.confirmPassword} onChange={(e) => setRegisterForm({...registerForm, confirmPassword: e.target.value})} />
+              <button type="submit">Create Account</button>
+            </form>
+            <p className="auth-switch">Already have an account? <button onClick={() => openPage("login")}>Login</button></p>
+          </section>
+        )}
+
+        {currentPage === "contact" && (
+          <section className="auth-card contact-card">
+            <h2>Contact Us</h2>
+            <p>Send a message to the company. This is a demo contact form.</p>
+            {contactSent && <div className="checkout-success"><h3>Message sent successfully!</h3><p>The company received your demo message.</p></div>}
+            <form onSubmit={handleContactSubmit}>
+              <input type="text" placeholder="Your name" required value={contactForm.name} onChange={(e) => setContactForm({...contactForm, name: e.target.value})} />
+              <input type="email" placeholder="Your email" required value={contactForm.email} onChange={(e) => setContactForm({...contactForm, email: e.target.value})} />
+              <textarea placeholder="Your message" required value={contactForm.message} onChange={(e) => setContactForm({...contactForm, message: e.target.value})}></textarea>
+              <button type="submit">Send Message</button>
+            </form>
           </section>
         )}
 
@@ -144,7 +232,8 @@ function App() {
               {subscriptions.map(plan => (
                 <div className="plan-card" key={plan.id}>
                   <h3>{plan.name}</h3>
-                  <p className="plan-price">€{plan.price}<span>/month</span></p>
+                  <p className="plan-price">€{plan.price}<span>/{plan.period}</span></p>
+                  <p>{plan.description}</p>
                   <p>{plan.quality}</p>
                   <p>{plan.devices}</p>
                   <button onClick={() => addToCart(plan)}>Add to Cart</button>
@@ -160,8 +249,8 @@ function App() {
             {checkoutComplete && (
               <div className="checkout-success">
                 <h3>Checkout completed successfully!</h3>
-                <p>Your subscription is now active. This was a demo checkout, so no real payment was made.</p>
-                <button onClick={() => setCurrentPage("subscriptions")}>Choose another plan</button>
+                <p>Your subscription is now active in your personal account. This was a demo checkout, so no real payment was made.</p>
+                <button onClick={() => openPage("account")}>View Account</button>
               </div>
             )}
             {cart.length === 0 && !checkoutComplete ? <p className="empty-cart">Your cart is empty.</p> : cart.length > 0 ? (
@@ -170,16 +259,70 @@ function App() {
                   <div className="cart-item" key={item.id}>
                     <div>
                       <strong>{item.name}</strong>
-                      <p>{item.quality} • {item.devices}</p>
+                      <p>{item.quality} • {item.devices} • {item.period}</p>
                     </div>
                     <span>€{item.price}</span>
                     <button onClick={() => removeFromCart(item.id)}>Remove</button>
                   </div>
                 ))}
-                <div className="cart-total">Total: €{cartTotal.toFixed(2)}/month</div>
+                <div className="cart-total">Total: €{cartTotal.toFixed(2)}</div>
                 <button className="checkout-btn" onClick={handleCheckout}>Checkout</button>
               </>
             ) : null}
+          </section>
+        )}
+
+        {currentPage === "account" && (
+          <section className="account-section">
+            <h2 className="section-title">Personal Account</h2>
+            {user ? (
+              <>
+                <div className="account-card">
+                  <h3>User Information</h3>
+                  <p><strong>Name:</strong> {user.name}</p>
+                  <p><strong>Email:</strong> {user.email}</p>
+                </div>
+                <div className="account-card">
+                  <h3>Active Subscriptions</h3>
+                  {activeSubscriptions.length === 0 ? <p className="muted">No active subscription yet.</p> : activeSubscriptions.map(item => (
+                    <div className="history-row" key={`${item.id}-${item.started}`}>
+                      <span>{item.name}</span>
+                      <span>€{item.price} / {item.period}</span>
+                      <span>{item.started}</span>
+                      <strong>{item.status}</strong>
+                    </div>
+                  ))}
+                </div>
+                <div className="account-card">
+                  <h3>Old Subscriptions</h3>
+                  {oldSubscriptions.map(item => (
+                    <div className="history-row" key={item.id}>
+                      <span>{item.name}</span>
+                      <span>€{item.price} / {item.period}</span>
+                      <span>{item.started} - {item.ended}</span>
+                      <strong>{item.status}</strong>
+                    </div>
+                  ))}
+                </div>
+                <div className="account-card">
+                  <h3>Payment History</h3>
+                  {payments.map(payment => (
+                    <div className="history-row" key={payment.id}>
+                      <span>{payment.plan}</span>
+                      <span>€{payment.amount}</span>
+                      <span>{payment.date}</span>
+                      <strong>{payment.status}</strong>
+                    </div>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <div className="empty-cart">
+                <p>Please login or create an account to view your personal account.</p>
+                <button className="login-nav-btn" onClick={() => openPage("login")}>Login</button>
+                <button className="secondary-nav-btn" onClick={() => openPage("register")}>Create Account</button>
+              </div>
+            )}
           </section>
         )}
 
@@ -209,6 +352,11 @@ function App() {
               <div className="rating-section">
                 <span className="star-icon">★</span>
                 <span className="rating-value">{selectedMovie.rating} <small>/10</small></span>
+              </div>
+              <div className="comments-section">
+                <h3>Comments</h3>
+                <p>“Amazing movie selection and very easy to use!”</p>
+                <p>“Great details, trailer and rating for every movie.”</p>
               </div>
               <button className="back-btn" onClick={() => setShowDetails(false)}>Back</button>
             </div>
